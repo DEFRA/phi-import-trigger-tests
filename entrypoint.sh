@@ -1,22 +1,34 @@
-#!/bin/sh
+#!/usr/bin/env bash
 
-echo "run_id: $RUN_ID"
-npm test
+echo "Starting trigger test in ${ENVIRONMENT}"
 
-npm run report:publish
-publish_exit_code=$?
-
-if [ $publish_exit_code -ne 0 ]; then
-  echo "failed to publish test results"
-  exit $publish_exit_code
-fi
-
-# At the end of the test run, if the suite has failed we write a file called 'FAILED'
-if [ -f FAILED ]; then
-  echo "test suite failed"
-  cat ./FAILED
+# Ensure PROFILE is set
+if [[ -z "$PROFILE" ]]; then
+  echo "PROFILE environment variable is not set."
   exit 1
 fi
 
-echo "test suite passed"
+case "$PROFILE" in
+  populateDb)
+    echo "Running DB curl..."
+    curl -X GET "https://phi-etl-fera-backend.${ENVIRONMENT}.cdp-int.defra.cloud/populateDb"
+    ;;
+  
+  updatePest)
+    echo "Running updatePests curl..."
+    curl -X GET "https://phi-etl-fera-backend.${ENVIRONMENT}.cdp-int.defra.cloud/updatePest"
+    ;;
+  
+  updatePlant)
+    echo "Running updatePlant curl..."
+    curl -X GET "https://phi-etl-fera-backend.${ENVIRONMENT}.cdp-int.defra.cloud/updatePlant"
+    ;;
+  
+  *)
+    echo "Unknown PROFILE: $PROFILE ensure you set one of populateDb, updatePest or updatePlant"
+    exit 1
+    ;;
+esac
+
+
 exit 0

@@ -7,8 +7,7 @@ USER root
 RUN apt-get update -qq \
     && apt-get install -qqy \
     curl \
-    zip \
-    openjdk-17-jre-headless
+    zip 
 
 RUN curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" \
     && unzip awscliv2.zip \
@@ -17,7 +16,6 @@ RUN curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2
 WORKDIR /app
 
 COPY . .
-RUN npm install
 
 ENTRYPOINT [ "./entrypoint.sh" ]
 
